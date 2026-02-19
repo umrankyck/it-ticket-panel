@@ -1,0 +1,2041 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IT Destek (Chat + Ticket) • SLA (Local)</title>
+
+  <style>
+    html, body { width:100%; height:100%; }
+    * { box-sizing: border-box; }
+    body{ margin:0 !important; padding:0 !important; font-family: Arial, sans-serif; background:#f6f7f9; color:#0f172a; }
+
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --line:#e8ebf0;
+      --text:#0f172a;
+      --muted:#64748b;
+      --radius:14px;
+    }
+
+    .topbar{
+      background:#0b0b0c;
+      color:#fff;
+      padding:12px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .topbar .left{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:280px;
+    }
+    .topbar h2{ margin:0; font-size:18px; font-weight:800; }
+    .topbar .muted{ color:rgba(255,255,255,.65); font-size:12px; }
+    .topbar .right{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .rolePill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border:1px solid rgba(255,255,255,.18);
+      background:rgba(255,255,255,.06);
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .rolePill strong{ font-weight:800; }
+    .topbar .btn{
+      height:36px;
+      border-radius:999px;
+      padding:0 12px;
+      border:1px solid rgba(255,255,255,.18);
+      background:rgba(255,255,255,.06);
+      color:#fff;
+      cursor:pointer;
+      font-weight:700;
+    }
+    .topbar .btn:hover{ background:rgba(255,255,255,.10); }
+
+    .muted{ color:var(--muted); font-size:13px; }
+    .mini{ font-size:12px; color:var(--muted); }
+    .small{ font-size:12px; }
+    .hint{ font-size:12px; color:#777; }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow: 0 1px 0 rgba(15,23,42,.04);
+      margin:12px 16px;
+      overflow:hidden;
+    }
+    .card-h{
+      display:flex; justify-content:space-between; align-items:flex-end; gap:12px;
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      background:#fff;
+    }
+    .card-b{ padding:14px 16px; }
+
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .grow{ flex:1; min-width:240px; }
+
+    input, select, textarea{
+      padding:10px 12px;
+      border:1px solid var(--line);
+      border-radius:12px;
+      outline:none;
+      background:#fff;
+    }
+    input:focus, select:focus, textarea:focus{
+      border-color:#b9bcc6;
+      box-shadow:0 0 0 3px rgba(15,23,42,0.08);
+    }
+    textarea{ width:100%; min-height:110px; resize:vertical; }
+
+    .primary{ background:#look; background:#111; color:#fff; padding:10px 14px; border-radius:12px; border:0; cursor:pointer; font-weight:800; }
+    .secondary{ background:#f2f2f2; padding:10px 14px; border-radius:12px; border:1px solid #ddd; cursor:pointer; font-weight:700; }
+
+    .tabs2{ display:flex; gap:8px; flex-wrap:wrap; }
+    .tabs2 button{
+      border:1px solid var(--line);
+      background:#fff;
+      padding:9px 12px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:800;
+      height:36px;
+    }
+    .tabs2 button.active{
+      background:#111; color:#fff; border-color:#111;
+    }
+
+    .grid-2{
+      display:grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap:14px;
+    }
+
+    .form-row{
+      display:grid;
+      grid-template-columns: 140px 180px 1fr;
+      gap:10px;
+    }
+
+    .badge{
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid #ccc;
+      font-size:12px;
+      font-weight:700;
+      white-space:nowrap;
+    }
+    .badge.ok { border-color:#9ad0a0; background:#e9f7ec; }
+    .badge.warn { border-color:#f0c36d; background:#fff4da; }
+    .badge.bad { border-color:#f3a6a6; background:#ffe8e8; }
+
+    .listitem{
+      display:flex; justify-content:space-between; gap:12px; align-items:flex-start;
+      padding:12px 0; border-top:1px solid var(--line);
+    }
+    .listitem:first-child{ border-top:0; }
+
+    .banner {
+      border:1px solid #f0c36d;
+      background:#fff4da;
+      padding:10px 12px;
+      border-radius:12px;
+      display:none;
+      margin:12px 16px;
+      font-weight:700;
+    }
+
+    .chatbox{
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      height:320px;
+      overflow:auto;
+      background:#f8fafc;
+    }
+    .msg{ display:flex; margin:10px 0; }
+    .msg.store{ justify-content:flex-start; }
+    .msg.agent{ justify-content:flex-end; }
+    .bubble{
+      max-width:72%;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:#fff;
+    }
+    .msg.agent .bubble{
+      background:#0f172a;
+      color:#fff;
+      border-color:#0f172a;
+    }
+    .metaLine{
+      font-size:11px;
+      color:var(--muted);
+      margin-bottom:4px;
+    }
+    .msg.agent .metaLine{ color:rgba(255,255,255,.75); }
+
+    .kpi { display:grid; grid-template-columns: repeat(4, minmax(160px, 1fr)); gap:12px; }
+    .kpi .box.kpiCard{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+      background:#fff;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .kpiIcon{
+      width:38px; height:38px;
+      border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:18px;
+      border:1px solid var(--line);
+      background:#fff;
+    }
+    .kpiCard .meta{ display:flex; flex-direction:column; gap:2px; }
+    .kpiCard .label{ font-size:12px; color:var(--muted); font-weight:700; }
+    .kpiCard .val{ font-size:26px; font-weight:900; line-height:1; margin:0; }
+    .kpi-blue  .kpiIcon{ background:#eef5ff; border-color:#cfe0ff; }
+    .kpi-yellow .kpiIcon{ background:#fff7e6; border-color:#f3d38b; }
+    .kpi-green .kpiIcon{ background:#e9f7ec; border-color:#9ad0a0; }
+    .kpi-red   .kpiIcon{ background:#ffe8e8; border-color:#f3a6a6; }
+
+    .tableWrap{ border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#fff; }
+    table { width:100%; border-collapse:collapse; min-width:980px; }
+    thead th { background:#f9fafb; border-bottom:1px solid var(--line); padding:10px 8px; text-align:left; }
+    tbody td { border-top:1px solid var(--line); padding:10px 8px; }
+    tr.rowStrip { position: relative; }
+    tr.rowStrip td:first-child{ position: relative; padding-left: 14px; }
+    tr.rowStrip td:first-child::before{
+      content:"";
+      position:absolute;
+      left:0; top:8px; bottom:8px;
+      width:6px;
+      border-radius: 999px;
+      background:#e5e5e5;
+    }
+    tr.strip-ok td:first-child::before{ background:#24a148; }
+    tr.strip-warn td:first-child::before{ background:#f1c21b; }
+    tr.strip-bad td:first-child::before{ background:#da1e28; }
+    tr:hover{ background:#fbfdff; }
+
+    .slaDot{ font-size:14px; margin-right:6px; }
+
+    .assigneePill{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#fff;
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .avatar{
+      width:22px; height:22px;
+      border-radius:999px;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:900;
+      border:1px solid var(--line);
+      background:#f2f2f2;
+    }
+    .assigneePill .name{ font-weight:800; }
+    .assigneePill .edit{
+      border:0;
+      background:transparent;
+      cursor:pointer;
+      font-size:14px;
+      padding:0 2px;
+      opacity:.7;
+    }
+    .assigneePill .edit:hover{ opacity:1; }
+
+    #loginPanel, #storePanel, #agentPanel { width:100%; }
+
+    .storeGrid{
+      display:grid;
+      grid-template-columns: 2fr 1fr;
+      gap:14px;
+      align-items:start;
+      padding: 0 16px 16px;
+      margin-top:12px;
+    }
+    .stickyStoreChat{ position:sticky; top:12px; }
+    .stickyStoreChat .chatbox{ height: calc(100vh - 260px); min-height:420px; }
+
+    .agentGrid{
+      display:grid;
+      grid-template-columns: 2fr 1fr;
+      gap:14px;
+      align-items:start;
+      padding: 0 16px 16px;
+      margin-top:12px;
+    }
+    .stickyChat{ position:sticky; top:12px; }
+    .stickyChat .chatbox{ height: calc(100vh - 300px); min-height:440px; }
+
+    .topPad{ margin-top:12px; }
+  </style>
+</head>
+
+<body>
+
+  <div class="topbar">
+    <div class="left">
+      <h2>IT Destek</h2>
+      <div class="muted">Helpdesk • Chat • Ticket • SLA (LocalStorage)</div>
+      <div class="muted">Rol: <strong id="roleLabel">—</strong></div>
+    </div>
+
+    <div class="right">
+      <div id="agentTop" class="row" style="display:none;">
+        <span class="rolePill">
+          <span class="muted">Temsilci:</span>
+          <input id="agentNameTop" placeholder="Temsilci A" style="width:160px; height:32px; border-radius:999px;" />
+          <button class="btn" type="button" onclick="saveAgentName()">Kaydet</button>
+        </span>
+
+        <button class="btn" type="button" onclick="setAgentView('chats')" id="btnViewChatsTop">Chat Havuzu</button>
+        <button class="btn" type="button" onclick="setAgentView('tickets')" id="btnViewTicketsTop">Ticketlar</button>
+
+        <button class="btn" type="button" onclick="openReport()">Raporlar</button>
+        <button class="btn" type="button" onclick="resetDemoData()">Demo Sıfırla</button>
+        <button class="btn" type="button" onclick="logout()">Çıkış</button>
+      </div>
+
+      <div id="storeTop" class="row" style="display:none;">
+        <span class="rolePill"><span class="muted">Mağaza:</span> <strong id="storeCodeTop">—</strong></span>
+        <span class="rolePill"><span class="muted">Ünvan:</span> <strong id="storeTitleTop">—</strong></span>
+        <button class="btn" type="button" onclick="logout()">Çıkış</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="banner" class="banner" role="status"></div>
+
+  <!-- LOGIN -->
+  <div id="loginPanel">
+    <div class="card" id="roleSelect">
+      <div class="card-b">
+        <strong>Giriş Seçimi</strong>
+        <div class="muted">Lütfen rolünü seç.</div>
+        <div class="row" style="margin-top:12px;">
+          <button id="btnRoleStore" class="primary" type="button">Talep Sahibi Girişi</button>
+          <button id="btnRoleAgent" class="secondary" type="button">Temsilci Girişi</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" id="loginForms" style="display:none; margin:0 16px 16px;">
+      <div class="card" id="storeLoginCard" style="display:none; margin:0;">
+        <div class="card-b">
+          <div class="row" style="justify-content:space-between; align-items:center;">
+            <strong>Talep Sahibi (Mağaza) Girişi</strong>
+            <button class="secondary" type="button" onclick="backToRoleSelect()">Geri</button>
+          </div>
+          <div class="muted">Mağaza kodu + ünvan seç, sonra talep oluştur.</div>
+
+          <div class="row" style="margin-top:10px;">
+            <input id="loginStore" placeholder="Mağaza kodu (örn: 201)" />
+            <select id="loginTitle" style="min-width:220px;">
+              <option value="">Ünvan seç</option>
+              <option>Mağaza Müdürü</option>
+              <option>Kasiyer</option>
+              <option>Depo Sorumlusu</option>
+              <option>Reyon Görevlisi</option>
+              <option>Diğer</option>
+            </select>
+            <button class="primary" type="button" onclick="loginAsStore()">Giriş</button>
+          </div>
+
+          <div class="hint" style="margin-top:10px;">Not: Bu sürüm database kullanmaz. Veriler tarayıcıda saklanır.</div>
+        </div>
+      </div>
+
+      <div class="card" id="agentLoginCard" style="display:none; margin:0;">
+        <div class="card-b">
+          <div class="row" style="justify-content:space-between; align-items:center;">
+            <strong>Temsilci Girişi</strong>
+            <button class="secondary" type="button" onclick="backToRoleSelect()">Geri</button>
+          </div>
+          <div class="muted">Kullanıcı adı + şifre ile giriş.</div>
+          <div class="row" style="margin-top:10px;">
+            <input id="loginUser" placeholder="Kullanıcı adı" />
+            <input id="loginPass" placeholder="Şifre" type="password" />
+            <button class="primary" type="button" onclick="loginAsAgent()">Giriş</button>
+          </div>
+          <hr style="border:0; height:1px; background:var(--line); margin:14px 0;">
+          <div class="muted small">Demo hesaplar: <strong>agent / 1234</strong> (Temsilci A), <strong>agent2 / 1234</strong> (Temsilci B)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORE PANEL -->
+  <div id="storePanel" style="display:none;">
+    <div class="storeGrid">
+
+      <div>
+        <div class="card" style="margin:0;">
+          <div class="card-h">
+            <div>
+              <strong>Yeni Talep</strong>
+              <div class="mini">Chat hızlı iletişim • Ticket kayıt açar</div>
+            </div>
+            <div class="tabs2">
+              <button id="stTabChat" class="active" type="button" onclick="setStoreTab('chat')">Chat</button>
+              <button id="stTabTicket" type="button" onclick="setStoreTab('ticket')">Ticket</button>
+            </div>
+          </div>
+
+          <div class="card-b">
+            <div id="storeTabChatView">
+              <div class="form-row">
+                <input id="cStore" disabled />
+                <select id="cCat">
+                  <option value="Kasa/POS">Kasa/POS</option>
+                  <option value="İnternet/Ağ">İnternet/Ağ</option>
+                  <option value="Barkod">Barkod</option>
+                  <option value="Nebim/V3">Nebim/V3</option>
+                  <option value="Diğer">Diğer</option>
+                </select>
+                <div class="mini" style="align-self:center;"></div>
+              </div>
+
+              <div style="margin-top:10px;">
+                <textarea id="cText" placeholder="Sorununu yaz... (Enter = Gönder, Shift+Enter = alt satır)"></textarea>
+              </div>
+
+              <div class="row" style="margin-top:10px;">
+                <button class="primary" type="button" onclick="createChat()">Gönder</button>
+              </div>
+            </div>
+
+            <div id="storeTabTicketView" style="display:none;">
+              <div class="form-row">
+                <input id="tStoreCreate" disabled />
+                <select id="tCatCreate">
+                  <option value="Kasa/POS">Kasa/POS</option>
+                  <option value="İnternet/Ağ">İnternet/Ağ</option>
+                  <option value="Barkod">Barkod</option>
+                  <option value="Nebim/V3">Nebim/V3</option>
+                  <option value="Diğer">Diğer</option>
+                </select>
+                <input id="tTitleCreate" placeholder="Ticket başlığı (örn: POS offline)" />
+              </div>
+
+              <div style="margin-top:10px;">
+                <textarea id="tDescCreate" placeholder="Detay / açıklama..."></textarea>
+              </div>
+
+              <div class="row" style="margin-top:10px;">
+                <button class="primary" type="button" onclick="createTicketFromStore()">Ticket Aç</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2 topPad">
+          <div class="card" style="margin:0;">
+            <div class="card-h">
+              <div>
+                <strong>Benim Taleplerim</strong>
+                <div class="mini">Chat talepleri</div>
+              </div>
+              <button class="secondary" type="button" onclick="renderStoreList()">Yenile</button>
+            </div>
+            <div class="card-b">
+              <div id="storeList"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin:0;">
+            <div class="card-h">
+              <div>
+                <strong>Benim Ticketlarım</strong>
+                <div class="mini">Açtığın ticketlar</div>
+              </div>
+              <button class="secondary" type="button" onclick="renderStoreTickets()">Yenile</button>
+            </div>
+            <div class="card-b">
+              <div id="storeTicketList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stickyStoreChat">
+        <div class="card" id="storeChatPanel" style="display:block; margin:0;">
+          <div class="card-h">
+            <div>
+              <div style="font-weight:800;" id="storeChatTitle">Sohbet</div>
+              <div class="mini" id="storeChatMeta">Soldan bir talep seç.</div>
+            </div>
+            <button class="secondary" type="button" onclick="closeStoreChat()">Kapat</button>
+          </div>
+
+          <div class="card-b">
+            <div class="chatbox" id="storeChatBox"></div>
+
+            <div class="row" style="margin-top:12px;">
+              <input id="storeMsg" class="grow" placeholder="Ek bilgi / mesaj yaz... (Enter = Gönder)" />
+              <button class="primary" type="button" onclick="sendStoreMsg()">Gönder</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- AGENT PANEL -->
+  <div id="agentPanel" style="display:none;">
+    <div class="agentGrid">
+
+      <div>
+        <div class="card" style="margin:0;">
+          <div class="card-b">
+            <div class="muted">Genel Görünüm</div>
+            <div class="kpi" style="margin-top:12px;" id="kpiHelpdesk"></div>
+          </div>
+        </div>
+
+        <div class="card topPad" style="margin:0;">
+          <div class="card-b">
+            <div class="row" style="justify-content:space-between; align-items:flex-end;">
+              <div>
+                <strong id="tableTitle">Bekleyen Talepler</strong>
+                <div class="muted">Filtrele • Ara • SLA</div>
+              </div>
+              <button class="secondary" type="button" onclick="renderAgentDashboard()">Yenile</button>
+            </div>
+
+            <div class="row" style="margin-top:12px;">
+              <div class="rolePill" style="border-color:var(--line); background:#fff; color:var(--text);">
+                <span class="muted" style="color:var(--muted);">Mağaza:</span>
+                <input id="hStore" placeholder="örn: 201" style="width:120px;" oninput="renderAgentDashboard()" />
+              </div>
+
+              <div class="rolePill" style="border-color:var(--line); background:#fff; color:var(--text);">
+                <span class="muted" style="color:var(--muted);">Kategori:</span>
+                <select id="hCat" onchange="renderAgentDashboard()">
+                  <option value="ALL">Tümü</option>
+                  <option value="Kasa/POS">Kasa/POS</option>
+                  <option value="İnternet/Ağ">İnternet/Ağ</option>
+                  <option value="Barkod">Barkod</option>
+                  <option value="Nebim/V3">Nebim/V3</option>
+                  <option value="Diğer">Diğer</option>
+                </select>
+              </div>
+
+              <div class="rolePill" id="ticketStatusPill" style="border-color:var(--line); background:#fff; color:var(--text);">
+                <span class="muted" style="color:var(--muted);">Ticket Durum:</span>
+                <select id="hTicketStatus" onchange="renderAgentDashboard()">
+                  <option value="ALL">Tümü</option>
+                  <option value="AÇIK">AÇIK</option>
+                  <option value="İŞLEMDE">İŞLEMDE</option>
+                  <option value="BEKLEMEDE">BEKLEMEDE</option>
+                  <option value="KAPALI">KAPALI</option>
+                </select>
+              </div>
+
+              <div class="rolePill" style="border-color:var(--line); background:#fff; color:var(--text);">
+                <span class="muted" style="color:var(--muted);">Sahiplik:</span>
+                <select id="hMine" onchange="renderAgentDashboard()">
+                  <option value="ALL">Hepsi</option>
+                  <option value="MINE">Sadece Benim</option>
+                </select>
+              </div>
+
+              <div class="rolePill" style="border-color:var(--line); background:#fff; color:var(--text);">
+                <span class="muted" style="color:var(--muted);">Ara:</span>
+                <input id="hQ" placeholder="konu / mesaj..." style="width:220px;" oninput="renderAgentDashboard()" />
+              </div>
+            </div>
+
+            <div class="tableWrap" style="margin-top:14px; overflow:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Oluşturma</th>
+                    <th>Mağaza</th>
+                    <th>Kategori</th>
+                    <th>Konu</th>
+                    <th>SLA</th>
+                    <th>Atanan</th>
+                    <th>Durum</th>
+                    <th>İşlem</th>
+                  </tr>
+                </thead>
+                <tbody id="helpdeskTable"></tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="stickyChat">
+        <div class="card" id="chatPanel" style="display:block; margin:0;">
+          <div class="card-h">
+            <div>
+              <div style="font-weight:800;" id="chatTitle">Sohbet</div>
+              <div class="mini" id="chatMeta">Soldan bir talep seç.</div>
+            </div>
+            <div class="row">
+              <button class="secondary" type="button" onclick="releaseChat()">Havuza Bırak</button>
+              <button class="secondary" type="button" onclick="promptChatFinding()">Bulgu</button>
+              <button class="primary" type="button" onclick="markChatSolved()">Çözüldü</button>
+              <button class="primary" type="button" onclick="convertToTicket()">Ticket’a Çevir</button>
+            </div>
+          </div>
+
+          <div class="card-b">
+            <div class="chatbox" id="chatBox"></div>
+
+            <div class="row" style="margin-top:12px;">
+              <input id="agentName" placeholder="Temsilci adın" readonly style="width:200px; background:#f8fafc;" />
+              <input id="chatReply" class="grow" placeholder="Yanıt yaz... (Enter = Gönder)" />
+              <button class="primary" type="button" onclick="sendReply()">Gönder</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- REPORT MODAL (AGENT ONLY) -->
+  <div id="reportModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:9998;">
+    <div style="position:absolute; inset:40px; background:#fff; border-radius:14px; border:1px solid #e8ebf0; overflow:hidden; display:flex; flex-direction:column;">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid #e8ebf0;">
+        <div>
+          <div style="font-weight:900;">Raporlama</div>
+          <div class="mini">Chat + Ticket • Çözüm süreleri • Bulgu • Operatör</div>
+        </div>
+        <div class="row">
+          <button class="primary" type="button" onclick="closeReport()">Kapat</button>
+        </div>
+      </div>
+
+      <div style="padding:12px; border-bottom:1px solid #e8ebf0;">
+        <div class="row">
+          <div class="rolePill" style="border-color:var(--line); background:#fff; color:var(--text);">
+            <span class="muted" style="color:var(--muted);">Kapsam:</span>
+            <select id="rScope" onchange="renderReport()">
+              <option value="ALL">Tümü</option>
+              <option value="MINE">Sadece Benim</option>
+            </select>
+          </div>
+
+          <div class="rolePill" style="border-color:var(--line); background:#fff; color:var(--text);">
+            <span class="muted" style="color:var(--muted);">Durum:</span>
+            <select id="rStatus" onchange="renderReport()">
+              <option value="ALL">Hepsi</option>
+              <option value="OPEN">Açık</option>
+              <option value="SOLVED">Çözüldü</option>
+              <option value="CLOSED">Kapalı</option>
+            </select>
+          </div>
+
+          <div class="rolePill" style="border-color:var(--line); background:#fff; color:var(--text);">
+            <span class="muted" style="color:var(--muted);">Kaynak:</span>
+            <select id="rSource" onchange="renderReport()">
+              <option value="ALL">Hepsi</option>
+              <option value="CHAT">CHAT</option>
+              <option value="TICKET">TICKET</option>
+            </select>
+          </div>
+
+          <div class="rolePill" style="border-color:var(--line); background:#fff; color:var(--text);">
+            <span class="muted" style="color:var(--muted);">Ara:</span>
+            <input id="rQ" placeholder="mağaza / sorun / bulgu / çözüm..." style="width:260px;" oninput="renderReport()"/>
+          </div>
+        </div>
+        <div class="mini" style="margin-top:8px;" id="reportMeta">—</div>
+      </div>
+
+      <div style="padding:12px; overflow:auto; flex:1;">
+        <div class="tableWrap" style="overflow:auto;">
+          <table style="min-width:1500px;">
+            <thead>
+              <tr>
+                <th>MAĞAZA KODU</th>
+                <th>SORUN ZAMANI</th>
+                <th>TALEP TÜRÜ</th>
+                <th>ARAYAN KİM?</th>
+                <th>ARAYAN ÜNVAN</th>
+                <th>OPERATÖR</th>
+                <th>SORUN</th>
+                <th>BULGU</th>
+                <th>BULGU AÇIKLAMASI</th>
+                <th>ÇÖZÜM</th>
+                <th>ÇÖZÜM ZAMANI</th>
+                <th>ÇÖZÜM SÜRESİ (dk)</th>
+              </tr>
+            </thead>
+            <tbody id="reportTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ===================== SLA AYARLARI =====================
+  const CHAT_SLA_MS = 3 * 60 * 1000;
+  const CHAT_WARN_MS = 60 * 1000;
+  const TICKET_SLA_MS = 4 * 60 * 60 * 1000;
+
+  // ===================== LOCAL SESSION STORAGE (UI) =====================
+  const K_ACTIVE_CHAT = "mvp_active_chat_code";
+  const K_ACTIVE_STORE_CHAT = "mvp_active_store_chat_code";
+  const K_AGENT_NAME = "mvp_agent_name";
+  const K_SESSION_ROLE = "mvp_session_role";
+  const K_SESSION_STORE = "mvp_session_store";
+  const K_SESSION_USER = "mvp_session_user";
+  const K_SESSION_TITLE = "mvp_session_store_title";
+
+  // ===================== LOCAL "DB" KEYS =====================
+  const DB_CHATS = "ld_chats";
+  const DB_CHAT_MSGS = "ld_chat_messages";
+  const DB_TICKETS = "ld_tickets";
+
+  const AGENTS = [
+    { user: "agent",  pass: "1234", name: "Temsilci A" },
+    { user: "agent2", pass: "1234", name: "Temsilci B" }
+  ];
+
+  // ===================== UTILS =====================
+  function now(){ return Date.now(); }
+  function nowIso(){ return new Date().toISOString(); }
+
+  function rid(){
+    // daha sağlam: zaman + rastgele (çakışmayı azaltır)
+    return (Date.now().toString(36) + Math.random().toString(36).slice(2,6)).toUpperCase();
+  }
+
+  function escapeHtml(s){
+    return String(s ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function fmtMs(ms){
+    const s = Math.max(0, Math.ceil(ms/1000));
+    const m = Math.floor(s/60);
+    const r = s%60;
+    return `${m}:${String(r).padStart(2,"0")}`;
+  }
+
+  function fmtDtISO(iso){
+    if(!iso) return "";
+    try { return new Date(iso).toLocaleString(); } catch(e) { return ""; }
+  }
+
+  function minutesBetweenISO(aIso, bIso){
+    if(!aIso || !bIso) return null;
+    const a = new Date(aIso).getTime();
+    const b = new Date(bIso).getTime();
+    return Math.max(0, Math.round((b - a) / 60000));
+  }
+
+  function slaDotFromBadgeClass(cls){
+    if(cls === "bad") return "🔴";
+    if(cls === "warn") return "🟡";
+    return "🟢";
+  }
+
+  function initials(name){
+    const s = (name || "").trim();
+    if(!s || s==="—") return "—";
+    const parts = s.split(/\s+/).filter(Boolean);
+    const a = parts[0]?.[0] || "";
+    const b = (parts[1]?.[0] || parts[0]?.[1] || "");
+    return (a + b).toUpperCase();
+  }
+
+  function assigneePillHTML(name, onEditFnCall){
+    const nm = (name || "—").trim() || "—";
+    return `
+      <span class="assigneePill">
+        <span class="avatar">${escapeHtml(initials(nm))}</span>
+        <span class="name">${escapeHtml(nm)}</span>
+        <button class="edit" type="button" title="Düzenle" onclick="${onEditFnCall}">✎</button>
+      </span>
+    `;
+  }
+
+  function showBanner(msg){
+    const el = document.getElementById("banner");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(showBanner._t);
+    showBanner._t = setTimeout(()=>{ el.style.display = "none"; }, 2600);
+  }
+
+  // ===================== "DB" (LOCALSTORAGE) HELPERS =====================
+  function lsRead(key, fallback){
+    try{
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    }catch(e){
+      return fallback;
+    }
+  }
+  function lsWrite(key, val){
+    localStorage.setItem(key, JSON.stringify(val));
+  }
+
+  function ensureDb(){
+    if(!localStorage.getItem(DB_CHATS)) lsWrite(DB_CHATS, []);
+    if(!localStorage.getItem(DB_CHAT_MSGS)) lsWrite(DB_CHAT_MSGS, []);
+    if(!localStorage.getItem(DB_TICKETS)) lsWrite(DB_TICKETS, []);
+  }
+
+  async function dbGetChats(){
+    ensureDb();
+    const rows = lsRead(DB_CHATS, []);
+    return rows.sort((a,b)=> String(b.last_activity_at||"").localeCompare(String(a.last_activity_at||"")));
+  }
+
+  async function dbGetChatByCode(chat_code){
+    ensureDb();
+    const rows = lsRead(DB_CHATS, []);
+    return rows.find(r => r.chat_code === chat_code) || null;
+  }
+
+  async function dbInsertChat(row){
+    ensureDb();
+    const rows = lsRead(DB_CHATS, []);
+    rows.push(row);
+    lsWrite(DB_CHATS, rows);
+    return row;
+  }
+
+  async function dbUpdateChatByCode(chat_code, patch){
+    ensureDb();
+    const rows = lsRead(DB_CHATS, []);
+    const i = rows.findIndex(r => r.chat_code === chat_code);
+    if(i<0) throw new Error("Chat not found");
+    rows[i] = { ...rows[i], ...patch };
+    lsWrite(DB_CHATS, rows);
+    return rows[i];
+  }
+
+  async function dbGetChatMessages(chat_code){
+    ensureDb();
+    const msgs = lsRead(DB_CHAT_MSGS, []);
+    return msgs.filter(m => m.chat_code === chat_code)
+               .sort((a,b)=> String(a.created_at||"").localeCompare(String(b.created_at||"")));
+  }
+
+  async function dbInsertChatMessage(chat_code, who, message_text){
+    ensureDb();
+    const msgs = lsRead(DB_CHAT_MSGS, []);
+    msgs.push({ id: rid(), chat_code, who, message_text, created_at: nowIso() });
+    lsWrite(DB_CHAT_MSGS, msgs);
+  }
+
+  async function dbGetTickets(){
+    ensureDb();
+    const rows = lsRead(DB_TICKETS, []);
+    return rows.sort((a,b)=> String(b.issue_at||"").localeCompare(String(a.issue_at||"")));
+  }
+
+  async function dbInsertTicket(row){
+    ensureDb();
+    const rows = lsRead(DB_TICKETS, []);
+    rows.push(row);
+    lsWrite(DB_TICKETS, rows);
+    return row;
+  }
+
+  async function dbUpdateTicketByCode(ticket_code, patch){
+    ensureDb();
+    const rows = lsRead(DB_TICKETS, []);
+    const i = rows.findIndex(r => r.ticket_code === ticket_code);
+    if(i<0) throw new Error("Ticket not found");
+    rows[i] = { ...rows[i], ...patch };
+    lsWrite(DB_TICKETS, rows);
+    return rows[i];
+  }
+
+  function resetDemoData(){
+    localStorage.removeItem(DB_CHATS);
+    localStorage.removeItem(DB_CHAT_MSGS);
+    localStorage.removeItem(DB_TICKETS);
+    localStorage.removeItem(K_ACTIVE_CHAT);
+    localStorage.removeItem(K_ACTIVE_STORE_CHAT);
+    ensureDb();
+    showBanner("Demo verileri sıfırlandı.");
+    renderAll(true);
+  }
+
+  // ===================== TABS (STORE) =====================
+  function setStoreTab(t){
+    document.getElementById("stTabChat")?.classList.toggle("active", t==="chat");
+    document.getElementById("stTabTicket")?.classList.toggle("active", t==="ticket");
+
+    document.getElementById("storeTabChatView").style.display = (t==="chat") ? "" : "none";
+    document.getElementById("storeTabTicketView").style.display = (t==="ticket") ? "" : "none";
+  }
+
+  // ===================== SESSION =====================
+  function getRole(){ return (localStorage.getItem(K_SESSION_ROLE) || "").trim(); }
+  function setRole(role){ localStorage.setItem(K_SESSION_ROLE, role); }
+
+  function getStoreCode(){ return (localStorage.getItem(K_SESSION_STORE) || "").trim(); }
+  function getStoreTitle(){ return (localStorage.getItem(K_SESSION_TITLE) || "").trim(); }
+
+  function logout(){
+    localStorage.removeItem(K_SESSION_ROLE);
+    localStorage.removeItem(K_SESSION_STORE);
+    localStorage.removeItem(K_SESSION_USER);
+    localStorage.removeItem(K_ACTIVE_CHAT);
+    localStorage.removeItem(K_ACTIVE_STORE_CHAT);
+    initUI();
+    showBanner("Çıkış yapıldı.");
+  }
+
+  function showLogin(which){
+    document.getElementById('roleSelect').style.display = 'none';
+    document.getElementById('loginForms').style.display = '';
+    document.getElementById('storeLoginCard').style.display = (which==='store') ? '' : 'none';
+    document.getElementById('agentLoginCard').style.display = (which==='agent') ? '' : 'none';
+  }
+
+  function backToRoleSelect(){
+    document.getElementById('loginForms').style.display = 'none';
+    document.getElementById('storeLoginCard').style.display = 'none';
+    document.getElementById('agentLoginCard').style.display = 'none';
+    document.getElementById('roleSelect').style.display = '';
+  }
+
+  function loginAsStore(){
+    const code = (document.getElementById("loginStore").value || "").trim();
+    const title = (document.getElementById("loginTitle").value || "").trim();
+    if(!code){ showBanner("Mağaza kodu zorunlu."); return; }
+    if(!title){ showBanner("Ünvan seçmelisin."); return; }
+    localStorage.setItem(K_SESSION_STORE, code);
+    localStorage.setItem(K_SESSION_TITLE, title);
+    setRole("store");
+    initUI();
+    showBanner(`Mağaza ${code} olarak giriş yapıldı.`);
+  }
+
+  function loginAsAgent(){
+    const u = (document.getElementById("loginUser").value || "").trim();
+    const p = (document.getElementById("loginPass").value || "").trim();
+    if(!u || !p){ showBanner("Kullanıcı adı ve şifre zorunlu."); return; }
+
+    const hit = AGENTS.find(a => a.user === u && a.pass === p);
+    if(!hit){
+      showBanner("Hatalı kullanıcı adı/şifre (demo). agent/1234 deneyin.");
+      return;
+    }
+
+    localStorage.setItem(K_SESSION_USER, u);
+    localStorage.setItem(K_AGENT_NAME, hit.name);
+    setRole("agent");
+    initUI();
+    showBanner(`${hit.name} olarak giriş yapıldı.`);
+  }
+
+  function getAgentName(){ return (localStorage.getItem(K_AGENT_NAME) || "").trim(); }
+
+  function saveAgentName(){
+    const v = (document.getElementById("agentNameTop").value || "").trim();
+    if(!v){ showBanner("Temsilci adı boş olamaz."); return; }
+    localStorage.setItem(K_AGENT_NAME, v);
+    const a = document.getElementById("agentName");
+    if(a) a.value = v;
+    showBanner("Temsilci adı kaydedildi.");
+    renderAll();
+  }
+
+  // ===================== CHAT CRUD (LOCAL) =====================
+  async function createChat(){
+    const store = getStoreCode();
+    const title = getStoreTitle();
+    const cat = document.getElementById("cCat").value;
+    const text = (document.getElementById("cText").value || "").trim();
+    if(!store || !text){ showBanner("Mağaza ve sorun metni zorunlu."); return; }
+
+    const chat_code = rid();
+
+    try{
+      const chatRow = await dbInsertChat({
+        chat_code,
+        store_code: store,
+        request_channel: "CHAT",
+        request_type: cat,
+        caller_name: `MAĞAZA ${store}`,
+        caller_title: title,
+        operator_name: "",
+        problem_text: text,
+        finding: "",
+        finding_detail: "",
+        solution: "",
+        issue_at: nowIso(),
+        solution_at: null,
+        solved_at: null,
+        closed_at: null,
+        status: "HAVUZDA",
+        last_activity_at: nowIso()
+      });
+
+      await dbInsertChatMessage(chatRow.chat_code, `MAĞAZA ${store}`, text);
+
+      localStorage.setItem(K_ACTIVE_STORE_CHAT, chat_code);
+      document.getElementById("cText").value = "";
+
+      showBanner("Talep havuza düştü.");
+      await renderAll(true);
+      await renderStoreChatPanel(true);
+      setTimeout(()=>{ document.getElementById("storeMsg")?.focus(); }, 0);
+    }catch(e){
+      console.error(e);
+      showBanner("Kayıt hatası (local).");
+    }
+  }
+
+  async function sendStoreMsg(){
+    const chat_code = localStorage.getItem(K_ACTIVE_STORE_CHAT);
+    if(!chat_code){ showBanner("Önce soldan bir talep seç."); return; }
+
+    const text = (document.getElementById("storeMsg").value || "").trim();
+    if(!text) return;
+
+    const store = getStoreCode();
+
+    try{
+      const c = await dbGetChatByCode(chat_code);
+      if(!c || String(c.store_code)!==String(store)) return;
+
+      await dbInsertChatMessage(c.chat_code, `MAĞAZA ${store}`, text);
+
+      await dbUpdateChatByCode(chat_code, {
+        last_activity_at: nowIso()
+      });
+
+      document.getElementById("storeMsg").value = "";
+      await renderAll(true);
+      await renderStoreChatPanel(true);
+      setTimeout(()=>{ document.getElementById("storeMsg")?.focus(); }, 0);
+    }catch(e){
+      console.error(e);
+      showBanner("Mesaj gönderilemedi (local).");
+    }
+  }
+
+  async function claimChat(chat_code){
+    const name = getAgentName();
+    if(!name){ showBanner("Önce temsilci adını kaydet."); return; }
+
+    try{
+      const c = await dbGetChatByCode(chat_code);
+      if(!c) return;
+      if(c.status !== "HAVUZDA"){ showBanner("Zaten sahiplenilmiş."); return; }
+
+      await dbUpdateChatByCode(chat_code, {
+        status: "SAHİPLENİLDİ",
+        operator_name: name,
+        last_activity_at: nowIso()
+      });
+
+      localStorage.setItem(K_ACTIVE_CHAT, chat_code);
+      await renderAll(true);
+
+      setTimeout(() => {
+        const nm = getAgentName();
+        const nameInp = document.getElementById("agentName");
+        const chatInp = document.getElementById("chatReply");
+        if(nameInp && nm) nameInp.value = nm;
+        if(chatInp) chatInp.focus();
+      }, 0);
+    }catch(e){
+      console.error(e);
+      showBanner("Sahiplenme hatası (local).");
+    }
+  }
+
+  async function openChat(chat_code){
+    localStorage.setItem(K_ACTIVE_CHAT, chat_code);
+    await renderAll(true);
+
+    setTimeout(() => {
+      const nm = getAgentName();
+      const nameInp = document.getElementById("agentName");
+      const chatInp = document.getElementById("chatReply");
+      if(nameInp && nm) nameInp.value = nm;
+      if(chatInp) chatInp.focus();
+    }, 0);
+  }
+
+  async function releaseChat(){
+    const chat_code = localStorage.getItem(K_ACTIVE_CHAT);
+    if(!chat_code) return;
+
+    try{
+      await dbUpdateChatByCode(chat_code, {
+        status: "HAVUZDA",
+        operator_name: "",
+        last_activity_at: nowIso()
+      });
+      localStorage.removeItem(K_ACTIVE_CHAT);
+      await renderAll();
+    }catch(e){
+      console.error(e);
+      showBanner("Havuza bırakma hatası (local).");
+    }
+  }
+
+  async function sendReply(){
+    const chat_code = localStorage.getItem(K_ACTIVE_CHAT);
+    if(!chat_code) return;
+
+    const reply = (document.getElementById("chatReply").value || "").trim();
+    if(!reply) return;
+
+    const agent = getAgentName() || "TEMSİLCİ";
+
+    try{
+      const c = await dbGetChatByCode(chat_code);
+      if(!c) return;
+
+      await dbInsertChatMessage(c.chat_code, agent, reply);
+
+      await dbUpdateChatByCode(chat_code, {
+        operator_name: agent,
+        last_activity_at: nowIso()
+      });
+
+      document.getElementById("chatReply").value = "";
+      await renderAll(true);
+      setTimeout(()=>{ document.getElementById("chatReply")?.focus(); }, 0);
+    }catch(e){
+      console.error(e);
+      showBanner("Mesaj gönderilemedi (local).");
+    }
+  }
+
+  // CHAT: BULGU & AÇIKLAMA
+  async function promptChatFinding(){
+    const chat_code = localStorage.getItem(K_ACTIVE_CHAT);
+    if(!chat_code){ showBanner("Önce bir sohbet seç."); return; }
+
+    try{
+      const c = await dbGetChatByCode(chat_code);
+      if(!c) return;
+
+      const f = prompt("BULGU (teşhis):", c.finding || "");
+      if(f === null) return;
+
+      const fd = prompt("BULGU AÇIKLAMASI (detay):", c.finding_detail || "");
+      if(fd === null) return;
+
+      await dbUpdateChatByCode(chat_code, {
+        finding: (f||"").trim(),
+        finding_detail: (fd||"").trim(),
+        operator_name: (getAgentName() || c.operator_name || ""),
+        last_activity_at: nowIso()
+      });
+
+      showBanner("Bulgu kaydedildi.");
+      await renderAll();
+    }catch(e){
+      console.error(e);
+      showBanner("Bulgu kaydedilemedi (local).");
+    }
+  }
+
+  // CHAT: ÇÖZÜLDÜ
+  async function markChatSolved(){
+    const chat_code = localStorage.getItem(K_ACTIVE_CHAT);
+    if(!chat_code){ showBanner("Önce bir sohbet seç."); return; }
+
+    try{
+      const c = await dbGetChatByCode(chat_code);
+      if(!c) return;
+
+      const sol = prompt("ÇÖZÜM:", c.solution || "");
+      if(sol === null) return;
+
+      const solution_at = nowIso();
+
+      await dbUpdateChatByCode(chat_code, {
+        solution: (sol||"").trim(),
+        solution_at,
+        solved_at: solution_at,
+        status: "ÇÖZÜLDÜ",
+        operator_name: (getAgentName() || c.operator_name || ""),
+        last_activity_at: solution_at
+      });
+
+      showBanner("Çözüldü olarak işlendi.");
+      await renderAll(true);
+    }catch(e){
+      console.error(e);
+      showBanner("Çözüldü işlemi başarısız (local).");
+    }
+  }
+
+  // ===================== CHAT SLA HELPERS =====================
+  function chatTimeLeft(c){
+    if(c.status !== "HAVUZDA") return null;
+    const createdMs = new Date(c.issue_at || nowIso()).getTime();
+    const left = CHAT_SLA_MS - (now() - createdMs);
+    return Math.max(0, left);
+  }
+
+  function chatSlaState(c){
+    const left = chatTimeLeft(c);
+    if(left === null) return {cls:"ok", txt:"Sahiplenildi"};
+    if(left <= 0) return {cls:"bad", txt:"SLA AŞILDI"};
+    if(left <= CHAT_WARN_MS) return {cls:"warn", txt:`${fmtMs(left)} kaldı`};
+    return {cls:"ok", txt:`${fmtMs(left)} kaldı`};
+  }
+
+  // ===================== TICKET (LOCAL) =====================
+  function ticketTimeLeft(t){
+    if(t.status === "KAPALI") return null;
+    const createdMs = new Date(t.issue_at || nowIso()).getTime();
+    const left = TICKET_SLA_MS - (now() - createdMs);
+    return Math.max(0, left);
+  }
+
+  function ticketBadge(t){
+    const left = ticketTimeLeft(t);
+    if(left === null) return {cls:"ok", txt:"KAPALI"};
+    if(left <= 0) return {cls:"bad", txt:"SLA AŞILDI"};
+    if(left <= 30*60*1000) return {cls:"warn", txt:`${fmtMs(left)} kaldı`};
+    return {cls:"ok", txt:`${fmtMs(left)} kaldı`};
+  }
+
+  async function createTicketFromStore(){
+    const store = getStoreCode();
+    const title = getStoreTitle();
+    if(!store){ showBanner("Mağaza oturumu yok."); return; }
+
+    const category = document.getElementById("tCatCreate").value;
+    const tTitle = (document.getElementById("tTitleCreate").value || "").trim();
+    const desc  = (document.getElementById("tDescCreate").value || "").trim();
+    if(!tTitle || !desc){ showBanner("Başlık ve açıklama zorunlu."); return; }
+
+    try{
+      const ticket_code = rid();
+      await dbInsertTicket({
+        ticket_code,
+        store_code: store,
+        request_channel: "TICKET",
+        request_type: category,
+        caller_name: `MAĞAZA ${store}`,
+        caller_title: title,
+        operator_name: "",
+        problem_text: desc,
+        finding: "",
+        finding_detail: "",
+        solution: "",
+        issue_at: nowIso(),
+        solution_at: null,
+        solved_at: null,
+        closed_at: null,
+        status: "AÇIK",
+        assignee: "—",
+        title: tTitle
+      });
+
+      document.getElementById("tTitleCreate").value = "";
+      document.getElementById("tDescCreate").value = "";
+      showBanner("Ticket açıldı.");
+      await renderStoreTickets();
+    }catch(e){
+      console.error(e);
+      showBanner("Ticket kaydı başarısız (local).");
+    }
+  }
+
+  async function promptAssigneeForTicket(ticket_code){
+    const v = prompt("Atanan (Temsilci):");
+    if(v === null) return;
+    try{
+      await dbUpdateTicketByCode(ticket_code, {
+        assignee: (v||"—").trim() || "—",
+        operator_name: (getAgentName() || "")
+      });
+      showBanner("Atama güncellendi.");
+      await renderAll();
+    }catch(e){
+      console.error(e);
+      showBanner("Atama güncellenemedi (local).");
+    }
+  }
+
+  async function updateTicketStatus(ticket_code, status){
+    try{
+      const patch = { status };
+      if(status === "KAPALI"){
+        const at = nowIso();
+        patch.closed_at = at;
+        patch.solution_at = patch.solution_at || at;
+        patch.solved_at = patch.solved_at || at;
+      }
+      patch.operator_name = (getAgentName() || "");
+      await dbUpdateTicketByCode(ticket_code, patch);
+      await renderAll();
+    }catch(e){
+      console.error(e);
+      showBanner("Durum güncellenemedi (local).");
+    }
+  }
+
+  async function promptTicketFinding(ticket_code){
+    try{
+      const tickets = await dbGetTickets();
+      const t = tickets.find(x => x.ticket_code === ticket_code);
+      if(!t) return;
+
+      const f = prompt("BULGU (teşhis):", t.finding || "");
+      if(f === null) return;
+
+      const fd = prompt("BULGU AÇIKLAMASI (detay):", t.finding_detail || "");
+      if(fd === null) return;
+
+      await dbUpdateTicketByCode(ticket_code, {
+        finding: (f||"").trim(),
+        finding_detail: (fd||"").trim(),
+        operator_name: (getAgentName() || t.operator_name || "")
+      });
+
+      showBanner("Bulgu kaydedildi.");
+      await renderAll();
+    }catch(e){
+      console.error(e);
+      showBanner("Bulgu kaydedilemedi (local).");
+    }
+  }
+
+  async function promptTicketSolution(ticket_code){
+    try{
+      const tickets = await dbGetTickets();
+      const t = tickets.find(x => x.ticket_code === ticket_code);
+      if(!t) return;
+
+      const sol = prompt("ÇÖZÜM:", t.solution || "");
+      if(sol === null) return;
+
+      const solution_at = nowIso();
+
+      await dbUpdateTicketByCode(ticket_code, {
+        solution: (sol||"").trim(),
+        solution_at,
+        solved_at: solution_at,
+        operator_name: (getAgentName() || t.operator_name || "")
+      });
+
+      showBanner("Çözüm kaydedildi.");
+      await renderAll();
+    }catch(e){
+      console.error(e);
+      showBanner("Çözüm kaydedilemedi (local).");
+    }
+  }
+
+  // ===================== AGENT DASHBOARD =====================
+  let AGENT_VIEW = "chats";
+
+  function setAgentView(v){
+    AGENT_VIEW = v;
+
+    const pill = document.getElementById("ticketStatusPill");
+    if(pill) pill.style.display = (v==="tickets") ? "" : "none";
+
+    const title = document.getElementById("tableTitle");
+    if(title) title.textContent = (v==="tickets") ? "Ticket Listesi" : "Bekleyen Talepler (Chat Havuzu)";
+
+    renderAgentDashboard();
+  }
+
+  async function renderHelpdeskKpi(){
+    const el = document.getElementById("kpiHelpdesk");
+    if(!el) return;
+
+    const chats = await dbGetChats();
+    const tickets = await dbGetTickets();
+
+    const poolChats = chats.filter(c => c.status === "HAVUZDA");
+    const claimedChats = chats.filter(c => c.status === "SAHİPLENİLDİ");
+    const solvedChats = chats.filter(c => c.status === "ÇÖZÜLDÜ");
+
+    const openTickets = tickets.filter(t => t.status !== "KAPALI");
+    const closedTickets = tickets.filter(t => t.status === "KAPALI");
+
+    const chatBreached = chats.filter(c => c.status === "HAVUZDA" && (Date.now() - new Date(c.issue_at||nowIso()).getTime()) > CHAT_SLA_MS);
+    const ticketBreached = tickets.filter(t => t.status !== "KAPALI" && (Date.now() - new Date(t.issue_at||nowIso()).getTime()) > TICKET_SLA_MS);
+
+    const my = getAgentName();
+    const myTickets = openTickets.filter(t => my && t.assignee === my);
+
+    el.innerHTML = `
+      <div class="box kpiCard kpi-blue"><div class="kpiIcon">💬</div><div class="meta"><div class="label">Bekleyen Chat</div><div class="val">${poolChats.length}</div></div></div>
+      <div class="box kpiCard kpi-green"><div class="kpiIcon">👤</div><div class="meta"><div class="label">Atanmış Chat</div><div class="val">${claimedChats.length}</div></div></div>
+      <div class="box kpiCard kpi-green"><div class="kpiIcon">✅</div><div class="meta"><div class="label">Çözülen Chat</div><div class="val">${solvedChats.length}</div></div></div>
+      <div class="box kpiCard kpi-yellow"><div class="kpiIcon">🎫</div><div class="meta"><div class="label">Açık Ticket</div><div class="val">${openTickets.length}</div></div></div>
+      <div class="box kpiCard kpi-blue"><div class="kpiIcon">✅</div><div class="meta"><div class="label">Kapalı Ticket</div><div class="val">${closedTickets.length}</div></div></div>
+      <div class="box kpiCard kpi-red"><div class="kpiIcon">⏰</div><div class="meta"><div class="label">Chat SLA Aşımı</div><div class="val">${chatBreached.length}</div></div></div>
+      <div class="box kpiCard kpi-red"><div class="kpiIcon">⚠️</div><div class="meta"><div class="label">Ticket SLA Aşımı</div><div class="val">${ticketBreached.length}</div></div></div>
+      <div class="box kpiCard kpi-yellow"><div class="kpiIcon">📌</div><div class="meta"><div class="label">Bana Atanan Ticket</div><div class="val">${myTickets.length}</div></div></div>
+    `;
+  }
+
+  function agentFilters(){
+    const store = (document.getElementById("hStore")?.value || "").trim().toLowerCase();
+    const cat = (document.getElementById("hCat")?.value || "ALL");
+    const q = (document.getElementById("hQ")?.value || "").trim().toLowerCase();
+    const mine = (document.getElementById("hMine")?.value || "ALL");
+    const ticketStatus = (document.getElementById("hTicketStatus")?.value || "ALL");
+    return { store, cat, q, mine, ticketStatus };
+  }
+
+  async function renderAgentDashboard(){
+    await renderHelpdeskKpi();
+
+    const tbody = document.getElementById("helpdeskTable");
+    if(!tbody) return;
+
+    const { store, cat, q, mine, ticketStatus } = agentFilters();
+    const my = getAgentName();
+
+    if(AGENT_VIEW === "chats"){
+      let rows = await dbGetChats();
+
+      if(store) rows = rows.filter(c => String(c.store_code).toLowerCase().includes(store));
+      if(cat !== "ALL") rows = rows.filter(c => c.request_type === cat);
+      if(q) rows = rows.filter(c => String(c.problem_text||"").toLowerCase().includes(q));
+      if(mine === "MINE") rows = rows.filter(c => my && c.operator_name === my);
+
+      const pool = rows.filter(c => c.status === "HAVUZDA")
+                       .sort((a,b)=> (chatTimeLeft(a) ?? 1e18) - (chatTimeLeft(b) ?? 1e18));
+      const claimed = rows.filter(c => c.status === "SAHİPLENİLDİ")
+                          .sort((a,b)=> String(b.last_activity_at||"").localeCompare(String(a.last_activity_at||"")));
+      const solved = rows.filter(c => c.status === "ÇÖZÜLDÜ")
+                         .sort((a,b)=> String(b.solved_at||"").localeCompare(String(a.solved_at||"")));
+      rows = [...pool, ...claimed, ...solved];
+
+      tbody.innerHTML = rows.map(c=>{
+        const created = fmtDtISO(c.issue_at);
+        const topic = (c.problem_text || "").slice(0,70);
+        const sla = chatSlaState(c);
+        const assignee = c.operator_name || "—";
+        const status = c.status;
+
+        const strip = (sla.cls === "bad") ? "strip-bad" : (sla.cls === "warn" ? "strip-warn" : "strip-ok");
+
+        const actionHtml = (c.status === "HAVUZDA")
+          ? `<button class="primary" type="button" onclick="claimChat('${c.chat_code}')">Yanıtla</button>`
+          : `<button class="secondary" type="button" onclick="openChat('${c.chat_code}')">Aç</button>`;
+
+        return `
+          <tr class="rowStrip ${strip}">
+            <td style="font-weight:800;">${escapeHtml(c.chat_code)}</td>
+            <td class="muted">${escapeHtml(created)}</td>
+            <td>${escapeHtml(c.store_code)}</td>
+            <td>${escapeHtml(c.request_type || "")}</td>
+            <td>${escapeHtml(topic)}</td>
+            <td>
+              <span class="slaDot">${slaDotFromBadgeClass(sla.cls)}</span>
+              <span class="badge ${sla.cls}">${escapeHtml(sla.txt)}</span>
+            </td>
+            <td>${assigneePillHTML(assignee, `promptAssigneeForChat('${c.chat_code}')`)}</td>
+            <td><span class="badge ${status==="HAVUZDA" ? "warn": "ok"}">${escapeHtml(status)}</span></td>
+            <td>${actionHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      await renderChatPanel(false);
+      return;
+    }
+
+    // tickets view
+    let tickets = await dbGetTickets();
+
+    if(store) tickets = tickets.filter(t => String(t.store_code).toLowerCase().includes(store));
+    if(cat !== "ALL") tickets = tickets.filter(t => t.request_type === cat);
+    if(ticketStatus !== "ALL") tickets = tickets.filter(t => t.status === ticketStatus);
+    if(mine === "MINE") tickets = tickets.filter(t => my && t.assignee === my);
+    if(q) tickets = tickets.filter(t => (`${t.title||""} ${t.problem_text||""} ${t.finding||""} ${t.finding_detail||""} ${t.solution||""}`.toLowerCase()).includes(q));
+
+    tickets.sort((a,b)=>{
+      const la = ticketTimeLeft(a);
+      const lb = ticketTimeLeft(b);
+      if(la===null && lb===null) return String(b.issue_at||"").localeCompare(String(a.issue_at||""));
+      if(la===null) return 1;
+      if(lb===null) return -1;
+      return la - lb;
+    });
+
+    tbody.innerHTML = tickets.map(t=>{
+      const created = fmtDtISO(t.issue_at);
+      const b = ticketBadge(t);
+
+      const statusSelect = `
+        <select onchange="updateTicketStatus('${t.ticket_code}', this.value)">
+          <option value="AÇIK" ${t.status==="AÇIK"?"selected":""}>AÇIK</option>
+          <option value="İŞLEMDE" ${t.status==="İŞLEMDE"?"selected":""}>İŞLEMDE</option>
+          <option value="BEKLEMEDE" ${t.status==="BEKLEMEDE"?"selected":""}>BEKLEMEDE</option>
+          <option value="KAPALI" ${t.status==="KAPALI"?"selected":""}>KAPALI</option>
+        </select>
+      `;
+
+      const action = `
+        <button class="secondary" type="button" onclick="promptTicketFinding('${t.ticket_code}')">Bulgu</button>
+        <button class="secondary" type="button" onclick="promptTicketSolution('${t.ticket_code}')">Çözüm</button>
+      `;
+
+      const strip = (b.cls === "bad") ? "strip-bad" : (b.cls === "warn" ? "strip-warn" : "strip-ok");
+
+      return `
+        <tr class="rowStrip ${strip}">
+          <td style="font-weight:800;">${escapeHtml(t.ticket_code)}</td>
+          <td class="muted">${escapeHtml(created)}</td>
+          <td>${escapeHtml(t.store_code)}</td>
+          <td>${escapeHtml(t.request_type || "")}</td>
+          <td>${escapeHtml((t.title||"").slice(0,70))}</td>
+          <td>
+            <span class="slaDot">${slaDotFromBadgeClass(b.cls)}</span>
+            <span class="badge ${b.cls}">${escapeHtml(b.txt)}</span>
+          </td>
+          <td>${assigneePillHTML(t.assignee || "—", `promptAssigneeForTicket('${t.ticket_code}')`)}</td>
+          <td>${statusSelect}</td>
+          <td>${action}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  async function promptAssigneeForChat(chat_code){
+    const c = await dbGetChatByCode(chat_code);
+    if(!c) return;
+
+    const v = prompt("Atanan (Temsilci):", c.operator_name || "");
+    if(v === null) return;
+
+    try{
+      await dbUpdateChatByCode(chat_code, {
+        operator_name: (v||"").trim(),
+        last_activity_at: nowIso(),
+        status: c.status === "HAVUZDA" ? "SAHİPLENİLDİ" : c.status
+      });
+      showBanner("Atama güncellendi.");
+      await renderAll();
+    }catch(e){
+      console.error(e);
+      showBanner("Atama güncellenemedi (local).");
+    }
+  }
+
+  // ===================== CHAT PANEL RENDER =====================
+  async function renderChatPanel(scroll=false){
+    const panel = document.getElementById("chatPanel");
+    if(!panel) return;
+
+    const chat_code = localStorage.getItem(K_ACTIVE_CHAT);
+    if(!chat_code){
+      panel.style.display = "block";
+      document.getElementById("chatTitle").innerText = "Sohbet";
+      document.getElementById("chatMeta").innerText = "Soldan bir talep seç.";
+      document.getElementById("chatBox").innerHTML = `<div class="muted">Henüz sohbet seçilmedi.</div>`;
+      return;
+    }
+
+    const c = await dbGetChatByCode(chat_code);
+    if(!c){
+      panel.style.display = "block";
+      document.getElementById("chatTitle").innerText = "Sohbet";
+      document.getElementById("chatMeta").innerText = "Soldan bir talep seç.";
+      document.getElementById("chatBox").innerHTML = `<div class="muted">Henüz sohbet seçilmedi.</div>`;
+      return;
+    }
+
+    panel.style.display = "block";
+    document.getElementById("chatTitle").innerText = `Sohbet • Mağaza ${c.store_code} • ${c.request_type || ""}`;
+
+    const left = chatTimeLeft(c);
+    const slaTxt = (left===null)
+      ? "SLA: durduruldu"
+      : (left<=0 ? "SLA: AŞILDI" : `SLA: ${fmtMs(left)} kaldı`);
+
+    document.getElementById("chatMeta").innerText =
+      `Durum: ${c.status} • Operatör: ${c.operator_name || "—"} • ${slaTxt}`;
+
+    const msgs = await dbGetChatMessages(c.chat_code);
+
+    const box = document.getElementById("chatBox");
+    const myName = getAgentName() || "TEMSİLCİ";
+
+    box.innerHTML = msgs.map(m => {
+      const isAgent = (m.who || "") === myName;
+      const cls = isAgent ? "agent" : "store";
+      return `
+        <div class="msg ${cls}">
+          <div class="bubble">
+            <div class="metaLine">${escapeHtml(m.who)} • ${escapeHtml(new Date(m.created_at).toLocaleString())}</div>
+            <div>${escapeHtml(m.message_text)}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    if(scroll) box.scrollTop = box.scrollHeight;
+  }
+
+  // ===================== STORE LIST + CHAT PANEL =====================
+  async function renderStoreList(){
+    const wrap = document.getElementById("storeList");
+    if(!wrap) return;
+
+    const store = getStoreCode();
+    const chats = (await dbGetChats()).filter(c => String(c.store_code) === String(store));
+
+    if(!chats.length){
+      wrap.innerHTML = `<div class="muted">Henüz talep yok.<div class="mini">Yeni bir chat talebi oluşturabilirsin.</div></div>`;
+      return;
+    }
+
+    wrap.innerHTML = chats.map(c=>{
+      const last = (c.problem_text || "").slice(0,80);
+      const ass = c.operator_name ? ` • Atanan: <strong>${escapeHtml(c.operator_name)}</strong>` : "";
+      const st = (c.status === "HAVUZDA")
+        ? `<span class="badge warn">HAVUZDA</span>`
+        : (c.status === "ÇÖZÜLDÜ" ? `<span class="badge ok">ÇÖZÜLDÜ</span>` : `<span class="badge ok">SAHİPLENİLDİ</span>`);
+
+      return `
+        <div class="listitem">
+          <div>
+            <div style="font-weight:800;">${escapeHtml(c.request_type||"")} • Talep #${escapeHtml(c.chat_code)}</div>
+            <div class="muted">${escapeHtml(last)}${ass}</div>
+          </div>
+          <div class="row">
+            ${st}
+            <button class="secondary" type="button" onclick="openStoreChat('${c.chat_code}')">Aç</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function openStoreChat(chat_code){
+    localStorage.setItem(K_ACTIVE_STORE_CHAT, chat_code);
+    await renderStoreChatPanel(true);
+    setTimeout(()=>{ document.getElementById("storeMsg")?.focus(); }, 0);
+  }
+
+  function closeStoreChat(){
+    localStorage.removeItem(K_ACTIVE_STORE_CHAT);
+    renderStoreChatPanel(false);
+  }
+
+  async function renderStoreChatPanel(scroll=false){
+    const panel = document.getElementById("storeChatPanel");
+    if(!panel) return;
+
+    const chat_code = localStorage.getItem(K_ACTIVE_STORE_CHAT);
+    if(!chat_code){
+      panel.style.display = "block";
+      document.getElementById("storeChatTitle").innerText = "Sohbet";
+      document.getElementById("storeChatMeta").innerText = "Soldan bir talep seç.";
+      document.getElementById("storeChatBox").innerHTML = `<div class="muted">Henüz sohbet seçilmedi.</div>`;
+      return;
+    }
+
+    const store = getStoreCode();
+    const c = await dbGetChatByCode(chat_code);
+    if(!c || String(c.store_code)!==String(store)){
+      panel.style.display = "block";
+      document.getElementById("storeChatTitle").innerText = "Sohbet";
+      document.getElementById("storeChatMeta").innerText = "Soldan bir talep seç.";
+      document.getElementById("storeChatBox").innerHTML = `<div class="muted">Henüz sohbet seçilmedi.</div>`;
+      return;
+    }
+
+    panel.style.display = "block";
+    document.getElementById("storeChatTitle").innerText = `Sohbet • ${c.request_type || ""} • #${c.chat_code}`;
+    document.getElementById("storeChatMeta").innerText = `Durum: ${c.status} • Atanan: ${c.operator_name || "—"}`;
+
+    const msgs = await dbGetChatMessages(c.chat_code);
+    const box = document.getElementById("storeChatBox");
+
+    box.innerHTML = msgs.map(m => {
+      const isStore = String(m.who||"").toUpperCase().includes("MAĞAZA");
+      const cls = isStore ? "store" : "agent";
+      return `
+        <div class="msg ${cls}">
+          <div class="bubble">
+            <div class="metaLine">${escapeHtml(m.who)} • ${escapeHtml(new Date(m.created_at).toLocaleString())}</div>
+            <div>${escapeHtml(m.message_text)}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    if(scroll) box.scrollTop = box.scrollHeight;
+  }
+
+  async function renderStoreTickets(){
+    const wrap = document.getElementById("storeTicketList");
+    if(!wrap) return;
+
+    const store = getStoreCode();
+    const tickets = (await dbGetTickets()).filter(t => String(t.store_code) === String(store));
+
+    if(!tickets.length){
+      wrap.innerHTML = `<div class="muted">Henüz ticket yok.<div class="mini">Ticket sekmesinden yeni ticket aç.</div></div>`;
+      return;
+    }
+
+    wrap.innerHTML = tickets.map(t=>{
+      const created = fmtDtISO(t.issue_at);
+      const b = ticketBadge(t);
+      return `
+        <div class="listitem">
+          <div style="min-width:280px;">
+            <div style="font-weight:800;">#${escapeHtml(t.ticket_code)} • ${escapeHtml(t.title||"")}</div>
+            <div class="muted">Kategori: ${escapeHtml(t.request_type||"")} • Oluşturma: ${escapeHtml(created)}</div>
+            <div class="muted">Atanan: <strong>${escapeHtml(t.assignee || "—")}</strong></div>
+            <div class="muted">${escapeHtml((t.problem_text || "").slice(0,120))}${(t.problem_text||"").length>120?"...":""}</div>
+          </div>
+          <div class="row" style="align-items:flex-start;">
+            <span class="badge ${b.cls}">${escapeHtml(b.txt)}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // ===================== CONVERT CHAT TO TICKET =====================
+  async function convertToTicket(){
+    const chat_code = localStorage.getItem(K_ACTIVE_CHAT);
+    if(!chat_code) return;
+
+    const c = await dbGetChatByCode(chat_code);
+    if(!c) return;
+
+    const title = prompt("Ticket başlığı:", `${c.request_type} - Mağaza ${c.store_code}`);
+    if(!title) return;
+
+    try{
+      const ticket_code = rid();
+      await dbInsertTicket({
+        ticket_code,
+        store_code: c.store_code,
+        request_channel: "CHAT",
+        request_type: c.request_type,
+        caller_name: c.caller_name || `MAĞAZA ${c.store_code}`,
+        caller_title: c.caller_title || "",
+        operator_name: (c.operator_name || getAgentName() || ""),
+        problem_text: c.problem_text || "",
+        finding: c.finding || "",
+        finding_detail: c.finding_detail || "",
+        solution: c.solution || "",
+        issue_at: c.issue_at || nowIso(),
+        solution_at: c.solution_at || null,
+        solved_at: c.solved_at || null,
+        closed_at: null,
+        status: "AÇIK",
+        assignee: (c.operator_name || "—"),
+        title
+      });
+
+      showBanner("Ticket oluşturuldu.");
+      setAgentView("tickets");
+    }catch(e){
+      console.error(e);
+      showBanner("Ticket oluşturulamadı (local).");
+    }
+  }
+
+  // ===================== REPORT (CHAT + TICKET) =====================
+  function openReport(){
+    if(getRole() !== "agent"){ showBanner("Yetkisiz."); return; }
+    document.getElementById("reportModal").style.display = "block";
+    renderReport();
+  }
+  function closeReport(){
+    document.getElementById("reportModal").style.display = "none";
+  }
+
+  async function collectReportRows(){
+    const my = getAgentName();
+    const scope = document.getElementById("rScope")?.value || "ALL";
+    const status = document.getElementById("rStatus")?.value || "ALL";
+    const source = document.getElementById("rSource")?.value || "ALL";
+    const q = (document.getElementById("rQ")?.value || "").trim().toLowerCase();
+
+    const chats = await dbGetChats();
+    const tickets = await dbGetTickets();
+
+    let rows = [];
+
+    for(const c of chats){
+      rows.push({
+        kind: "CHAT",
+        store: c.store_code || "",
+        issueAt: c.issue_at || "",
+        requestType: c.request_type || "",
+        callerName: c.caller_name || "",
+        callerTitle: c.caller_title || "",
+        operatorName: c.operator_name || "",
+        problem: c.problem_text || "",
+        finding: c.finding || "",
+        findingDetail: c.finding_detail || "",
+        solution: c.solution || "",
+        solutionAt: c.solution_at || c.solved_at || "",
+        status: c.status || "HAVUZDA"
+      });
+    }
+
+    for(const t of tickets){
+      rows.push({
+        kind: "TICKET",
+        store: t.store_code || "",
+        issueAt: t.issue_at || "",
+        requestType: t.request_type || "",
+        callerName: t.caller_name || "",
+        callerTitle: t.caller_title || "",
+        operatorName: (t.operator_name || t.assignee || ""),
+        problem: t.problem_text || "",
+        finding: t.finding || "",
+        findingDetail: t.finding_detail || "",
+        solution: t.solution || "",
+        solutionAt: t.solution_at || t.solved_at || "",
+        status: t.status || "AÇIK"
+      });
+    }
+
+    if(scope === "MINE") rows = rows.filter(r => my && String(r.operatorName||"") === String(my));
+    if(source !== "ALL") rows = rows.filter(r => r.kind === source);
+
+    if(status !== "ALL"){
+      if(status === "OPEN"){
+        rows = rows.filter(r => r.status !== "KAPALI" && r.status !== "ÇÖZÜLDÜ");
+      } else if(status === "SOLVED"){
+        rows = rows.filter(r => r.status === "ÇÖZÜLDÜ" || r.status === "ÇÖZÜMLENDİ");
+      } else if(status === "CLOSED"){
+        rows = rows.filter(r => r.status === "KAPALI");
+      }
+    }
+
+    if(q){
+      rows = rows.filter(r => {
+        const blob = `${r.kind} ${r.store} ${r.requestType} ${r.callerName} ${r.callerTitle} ${r.operatorName} ${r.problem} ${r.finding} ${r.findingDetail} ${r.solution}`.toLowerCase();
+        return blob.includes(q);
+      });
+    }
+
+    rows.sort((a,b)=> String(b.issueAt||"").localeCompare(String(a.issueAt||"")));
+    return rows;
+  }
+
+  async function renderReport(){
+    const tbody = document.getElementById("reportTable");
+    const meta = document.getElementById("reportMeta");
+    if(!tbody) return;
+
+    const rows = await collectReportRows();
+    if(meta) meta.textContent = `Kayıt: ${rows.length}`;
+
+    if(!rows.length){
+      tbody.innerHTML = `<tr><td colspan="12" class="muted" style="padding:12px;">Kayıt yok.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => {
+      const minutes = (r.solutionAt)
+        ? minutesBetweenISO(r.issueAt, r.solutionAt)
+        : "";
+
+      return `
+        <tr>
+          <td>${escapeHtml(r.store)}</td>
+          <td class="muted">${escapeHtml(fmtDtISO(r.issueAt))}</td>
+          <td>${escapeHtml(r.requestType)}</td>
+          <td>${escapeHtml(r.callerName)}</td>
+          <td>${escapeHtml(r.callerTitle)}</td>
+          <td>${escapeHtml(r.operatorName)}</td>
+          <td>${escapeHtml(r.problem)}</td>
+          <td>${escapeHtml(r.finding)}</td>
+          <td>${escapeHtml(r.findingDetail)}</td>
+          <td>${escapeHtml(r.solution)}</td>
+          <td class="muted">${escapeHtml(fmtDtISO(r.solutionAt))}</td>
+          <td>${escapeHtml(minutes===null || minutes==="" ? "" : String(minutes))}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // ===================== RENDER ALL =====================
+  async function renderAll(scroll=false){
+    if(getRole()==="agent"){
+      await renderAgentDashboard();
+      await renderChatPanel(scroll);
+      return;
+    }
+    if(getRole()==="store"){
+      await renderStoreList();
+      await renderStoreChatPanel(scroll);
+      await renderStoreTickets();
+    }
+  }
+
+  // ===================== INIT UI =====================
+  async function initUI(){
+    ensureDb();
+    const role = getRole();
+
+    document.getElementById("loginPanel").style.display = role ? "none" : "";
+    document.getElementById("storePanel").style.display = (role === "store") ? "" : "none";
+    document.getElementById("agentPanel").style.display = (role === "agent") ? "" : "none";
+
+    document.getElementById("agentTop").style.display = (role === "agent") ? "" : "none";
+    document.getElementById("storeTop").style.display = (role === "store") ? "" : "none";
+
+    document.getElementById("roleLabel").textContent = role ? (role === "store" ? "TALEP SAHİBİ" : "TEMSİLCİ") : "—";
+
+    if(!role){
+      backToRoleSelect();
+      return;
+    }
+
+    if(role === "store"){
+      const code = getStoreCode();
+      const title = getStoreTitle();
+      document.getElementById("storeCodeTop").textContent = code || "—";
+      document.getElementById("storeTitleTop").textContent = title || "—";
+      document.getElementById("cStore").value = code;
+      document.getElementById("tStoreCreate").value = code;
+      setStoreTab("chat");
+      await renderAll();
+    }
+
+    if(role === "agent"){
+      const name = getAgentName();
+      document.getElementById("agentNameTop").value = name;
+      const a = document.getElementById("agentName");
+      if(a) a.value = name;
+
+      setAgentView("chats");
+      await renderAll();
+    }
+  }
+
+  // ===================== ENTER BIND =====================
+  function bindEnter(){
+    document.addEventListener("keydown", (e) => {
+      if(e.key !== "Enter") return;
+      if(e.isComposing) return;
+
+      const role = getRole();
+      const el = document.activeElement;
+      const id = el?.id || "";
+      const tag = (el?.tagName || "").toLowerCase();
+
+      if(tag === "textarea" && e.shiftKey) return;
+
+      if(!role){
+        const storeCardVisible = document.getElementById("storeLoginCard")?.style.display !== "none";
+        const agentCardVisible = document.getElementById("agentLoginCard")?.style.display !== "none";
+
+        if(storeCardVisible && (id === "loginStore" || id === "loginTitle")){
+          e.preventDefault();
+          loginAsStore();
+          return;
+        }
+        if(agentCardVisible && (id === "loginUser" || id === "loginPass")){
+          e.preventDefault();
+          loginAsAgent();
+          return;
+        }
+        return;
+      }
+
+      if(role === "store"){
+        const chatTabVisible = document.getElementById("storeTabChatView")?.style.display !== "none";
+        const ticketTabVisible = document.getElementById("storeTabTicketView")?.style.display !== "none";
+
+        if(id === "storeMsg"){
+          e.preventDefault();
+          sendStoreMsg();
+          return;
+        }
+
+        if(chatTabVisible && (id === "cText" || id === "cCat")){
+          e.preventDefault();
+          createChat();
+          return;
+        }
+
+        if(ticketTabVisible && (id === "tTitleCreate" || id === "tDescCreate" || id === "tCatCreate")){
+          e.preventDefault();
+          createTicketFromStore();
+          return;
+        }
+        return;
+      }
+
+      if(role === "agent"){
+        if(id === "chatReply"){
+          e.preventDefault();
+          sendReply();
+          return;
+        }
+      }
+    });
+  }
+
+  // ===================== REFRESH =====================
+  setInterval(async () => {
+    const role = getRole();
+    if(!role) return;
+
+    await renderAll(false);
+
+    if(role === "agent" && document.getElementById("reportModal")?.style.display !== "none"){
+      await renderReport();
+    }
+  }, 1500);
+
+  // ===================== DOM READY =====================
+  window.addEventListener("DOMContentLoaded", async () => {
+    document.getElementById("btnRoleStore")?.addEventListener("click", () => showLogin("store"));
+    document.getElementById("btnRoleAgent")?.addEventListener("click", () => showLogin("agent"));
+    await initUI();
+    bindEnter();
+  });
+</script>
+
+</body>
+</html>
